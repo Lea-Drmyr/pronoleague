@@ -1,0 +1,41 @@
+{
+  "name": "pronoleague",
+  "version": "1.0.0",
+  "description": "Application de ligue de pronostics sportifs entre amis : les joueurs pronostiquent les scores des matchs avant le coup d'envoi, les points sont calculés automatiquement et chaque ligue dispose de son propre classement.",
+  "main": "src/index.ts",
+  "type": "module",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lea-Drmyr/pronoleague.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Lea-Drmyr/pronoleague/issues"
+  },
+  "homepage": "https://github.com/Lea-Drmyr/pronoleague#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^9.39.5",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
