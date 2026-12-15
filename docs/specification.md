@@ -1,6 +1,6 @@
-# PronoLeague — Spécification fonctionnelle BDD
+# PronoLeague — Spécification fonctionnelle BDD (v1)
 
-**Périmètre :** 10 user stories, décisions H1–H10 et Q1–Q7 validées. Les horodatages sont des instants UTC. Les codes d'erreur ci-dessous sont des identifiants fonctionnels attendus, sans présumer du protocole HTTP.
+**Périmètre :** 10 user stories, décisions H1–H10 et Q1–Q7 validées. Les horodatages sont des instants UTC. Les codes d'erreur ci-dessous sont des identifiants fonctionnels attendus.
 
 ## US-01 — S'inscrire et se connecter
 
@@ -52,7 +52,8 @@
 1. **Étant donné** que `M01` commence à `2026-12-20T20:00:00Z` et que Léa n'a pas encore pronostiqué, **quand** elle soumet `2–1` à `2026-12-20T19:59:59Z`, **alors** son unique pronostic pour `M01` est enregistré avec les scores domicile `2` et extérieur `1`.
 2. **Étant donné** que Léa a pronostiqué `2–1` pour `M01`, **quand** elle le modifie en `1–1` à `2026-12-20T19:59:59Z`, **alors** `1–1` remplace `2–1` sans créer de deuxième pronostic, y compris si Léa appartient à deux ligues.
 3. **Étant donné** que `M01` commence à `2026-12-20T20:00:00Z`, **quand** Léa soumet ou modifie un pronostic à `2026-12-20T20:00:00Z` ou `2026-12-20T20:00:01Z`, **alors** l'opération est refusée avec `PREDICTION_CLOSED` et le pronostic existant reste inchangé ; les instants sont comparés en UTC, indépendamment du fuseau affiché.
-4. **Étant donné** que `M01` est encore ouvert, **quand** Léa soumet `-1–2` ou `1,5–2`, **alors** le pronostic est refusé avec `INVALID_SCORE` et aucun score n'est enregistré, car chaque score doit être un entier supérieur ou égal à zéro.
+4. **Étant donné** que le coup d'envoi est fixé au `2026-12-05T20:00:00Z`, **quand** un joueur soumet un pronostic à `2026-12-05T21:00:00+01:00`, **alors** le serveur refuse l'enregistrement avec `PREDICTION_CLOSED`, car les deux horodatages correspondent au même instant UTC (**R4**).
+5. **Étant donné** que `M01` est encore ouvert, **quand** Léa soumet `-1–2` ou `1,5–2`, **alors** le pronostic est refusé avec `INVALID_SCORE` et aucun score n'est enregistré, car chaque score doit être un entier supérieur ou égal à zéro.
 
 ## US-06 — Consulter les pronostics en respectant leur confidentialité
 
@@ -60,9 +61,9 @@
 
 **Règles couvertes : R7.**
 
-1. **Étant donné** que `M01` commence à `2026-12-20T20:00:00Z`, que Léa a pronostiqué `2–1` et que Sami a pronostiqué `0–0`, **quand** Léa consulte les pronostics à `2026-12-20T19:59:59Z`, **alors** elle voit son propre `2–1` mais ne voit pas le `0–0` de Sami.
+1. **Étant donné** que `M01` commence à `2026-12-20T20:00:00Z`, que Léa a pronostiqué `2–1` et que Sami a pronostiqué `0–0`, **quand** Léa consulte les pronostics à `2026-12-20T19:59:59Z`, **alors** elle voit son propre `2–1` et la réponse API/serveur ne contient aucun score pronostiqué par les autres membres, même dans les champs non affichés par l'interface (**R7**).
 2. **Étant donné** les mêmes pronostics, **quand** Léa consulte ceux des membres à `2026-12-20T20:00:00Z`, **alors** elle peut voir le `0–0` de Sami, le coup d'envoi étant atteint.
-3. **Étant donné** que `M01` n'a pas commencé, **quand** Léa demande directement le pronostic de Sami, **alors** le score de Sami n'est pas communiqué et le système retourne `PREDICTION_HIDDEN`.
+3. **Étant donné** que `M01` n'a pas commencé, **quand** Léa tente d'accéder directement au pronostic de Sami, **alors** le serveur renvoie une erreur HTTP `403 Forbidden` (`PREDICTION_HIDDEN`) sans divulguer le score (**R7**).
 
 ## US-07 — Saisir et corriger le résultat officiel
 
@@ -82,9 +83,11 @@
 **Règles couvertes : R1, R2, R3, R5.**
 
 1. **Étant donné** que Léa a pronostiqué `2–1` pour `M01`, **quand** l'administrateur enregistre le résultat officiel `2–1`, **alors** Léa obtient exactement **3 points** pour `M01` et un score exact est comptabilisé (**R1**).
-2. **Étant donné** que Sami a pronostiqué `3–0` et que Nora a pronostiqué `1–1` pour `M01`, **quand** le résultat officiel `2–1` est enregistré, **alors** Sami obtient exactement **1 point** (victoire à domicile correcte, score différent) et Nora **0 point** (nul pronostiqué, victoire réelle) (**R2, R3**).
-3. **Étant donné** que Léa appartient à `Les Bleus` et `Les Amis` et a un seul pronostic `2–1` sur `M01`, **quand** le résultat officiel est `2–1`, **alors** elle reçoit **3 points** pour ce match dans chacun des deux classements, sans double comptage dans une même ligue (**R5**).
-4. **Étant donné** que Léa avait **3 points** pour son pronostic `2–1` sur `M01`, **quand** le résultat officiel est corrigé de `2–1` à `1–1`, **alors** ses points pour `M01` deviennent **0** et son compteur de scores exacts pour ce match passe de **1** à **0**, sans conserver les anciens points.
+2. **Étant donné** que Léa a pronostiqué `0–0` pour `M01`, **quand** l'administrateur enregistre le résultat officiel `0–0`, **alors** Léa obtient exactement **3 points** et un score exact supplémentaire est comptabilisé (**R1**).
+3. **Étant donné** que Sami a pronostiqué `3–0` et que Nora a pronostiqué `1–1` pour `M01`, **quand** le résultat officiel `2–1` est enregistré, **alors** Sami obtient exactement **1 point** (victoire à domicile correcte, score différent) et Nora **0 point** (nul pronostiqué, victoire réelle) (**R2, R3**).
+4. **Étant donné** que Sami a pronostiqué `0–2` pour `M01`, **quand** l'administrateur enregistre le résultat officiel `1–3`, **alors** Sami obtient exactement **1 point**, car il a correctement pronostiqué la victoire à l'extérieur sans trouver le score exact (**R2**).
+5. **Étant donné** que Léa appartient à `Les Bleus` et `Les Amis` et a un seul pronostic `2–1` sur `M01`, **quand** le résultat officiel est `2–1`, **alors** elle reçoit **3 points** pour ce match dans chacun des deux classements, sans double comptage dans une même ligue (**R5**).
+6. **Étant donné** que Léa avait **3 points** pour son pronostic `2–1` sur `M01`, **quand** le résultat officiel est corrigé de `2–1` à `1–1`, **alors** ses points pour `M01` deviennent **0** et son compteur de scores exacts pour ce match passe de **1** à **0**, sans conserver les anciens points.
 
 ## US-09 — Consulter le classement de sa ligue
 
@@ -93,9 +96,10 @@
 **Règles couvertes : R6, R8.**
 
 1. **Étant donné** que Léa est membre de `Les Bleus` et que Sami et Nora y ont respectivement `7` et `4` points, **quand** Léa consulte le classement, **alors** elle voit les membres classés selon leur total de points, avec Sami devant Nora.
-2. **Étant donné** que Léa n'est pas membre de `Les Amis`, **quand** elle tente d'en consulter le classement, **alors** aucune donnée de classement n'est divulguée et le système retourne `LEAGUE_MEMBERSHIP_REQUIRED` (**R6**).
-3. **Étant donné** que Sami et Nora ont chacun **10 points**, mais respectivement **3** et **2** scores exacts, **quand** leur classement est calculé, **alors** Sami apparaît devant Nora (**R8**).
-4. **Étant donné** que Sami et Nora ont chacun **10 points** et **3** scores exacts, **quand** leur classement est calculé, **alors** ils sont affichés ex æquo au même rang, sans départage supplémentaire.
+2. **Étant donné** qu'un utilisateur n'est pas authentifié, **quand** il tente de consulter le classement de `Les Bleus`, **alors** le serveur renvoie une erreur HTTP `401 Unauthorized` et aucune donnée du classement n'est divulguée (**R6**).
+3. **Étant donné** que Léa n'est pas membre de `Les Amis`, **quand** elle tente d'en consulter le classement, **alors** aucune donnée de classement n'est divulguée et le système retourne `LEAGUE_MEMBERSHIP_REQUIRED` (**R6**).
+4. **Étant donné** que Sami et Nora ont chacun **10 points**, mais respectivement **3** et **2** scores exacts, **quand** leur classement est calculé, **alors** Sami apparaît devant Nora (**R8**).
+5. **Étant donné** que Sami et Nora ont chacun **10 points** et **3** scores exacts, **quand** leur classement est calculé, **alors** ils sont affichés ex æquo au même rang, sans départage supplémentaire.
 
 ## US-10 — Actualiser le classement après les résultats
 
@@ -109,12 +113,18 @@
 
 ---
 
-## Traçabilité des règles
+## Tableau de traçabilité des règles
 
-- **R1 :** US-08, US-10 ; **R2 :** US-08, US-10 ; **R3 :** US-08, US-10.
-- **R4 :** US-05 ; **R5 :** US-05, US-08 ; **R6 :** US-09 ; **R7 :** US-06 ; **R8 :** US-09, US-10.
-
-**Convention de test :** les codes d'erreur nommés sont des contrats fonctionnels proposés pour rendre les refus vérifiables. Ils ne présupposent ni API REST ni architecture technique.
+| Règle | User Story(ies) qui la couvrent |
+| :--- | :--- |
+| R1 (Score exact = 3 pts) | US-08, US-10 |
+| R2 (Bonne issue sans score exact = 1 pt) | US-08, US-10 |
+| R3 (Mauvaise issue = 0 pt) | US-08, US-10 |
+| R4 (Strictement avant coup d'envoi, UTC) | US-05 |
+| R5 (Un seul pronostic par joueur et par match) | US-05, US-08 |
+| R6 (Classement réservé aux membres) | US-09 |
+| R7 (Pronostics des autres masqués avant coup d'envoi) | US-06 |
+| R8 (Départage au nombre de scores exacts) | US-09, US-10 |
 
 ## Comparaison v0 (TD1) vs v1 (TD2)
 
@@ -123,5 +133,5 @@
 | Nombre de user stories | 8 (US01 à US08) | 10 (US-01 à US-10) |
 | Règles R1 à R8 couvertes (sur 8) | 0/8 complètes | 8/8 |
 | Hypothèses inventées par l'IA | Priorisation inventée ; accès aux matchs limité aux membres d'une ligue | 9 codes d'erreur applicatifs proposés sans validation préalable (repérés en auto-critique) |
-| Critères d'acceptation testables | Non : 1 phrase vague par US, sans valeurs ni cas d'erreur | Oui : 34+ critères « Étant donné / Quand / Alors » avec scores, dates UTC et cas limites |
+| Critères d'acceptation testables | Non : 1 phrase vague par US, sans valeurs ni cas d'erreur | Oui : 39 critères « Étant donné / Quand / Alors » avec scores, dates UTC et cas limites |
 | Ce qui explique la différence | Prompt minimal zero-shot sans règles métier ni format imposé | Planification (questions Q1-Q7 tranchées), délimiteurs XML, règles R1-R8 fournies, format BDD imposé et auto-critique |
