@@ -2,13 +2,13 @@
   "name": "pronoleague",
   "version": "1.0.0",
   "description": "Application de ligue de pronostics sportifs entre amis : les joueurs pronostiquent les scores des matchs avant le coup d'envoi, les points sont calculés automatiquement et chaque ligue dispose de son propre classement.",
-  "main": "src/index.ts",
+  "main": "src/server.ts",
   "type": "module",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsx watch src/server.ts",
     "test": "vitest run",
     "lint": "eslint ."
   },
