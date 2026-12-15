@@ -1,0 +1,17 @@
+# Dépendances
+node_modules/
+
+# Variables d'environnement (ne jamais commiter de secrets)
+.env
+.env.local
+.env.*.local
+
+# Fichiers de build et couverture de tests
+dist/
+build/
+coverage/
+
+# Logs et fichiers système
+*.log
+.DS_Store
+Thumbs.db
